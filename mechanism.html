@@ -9,17 +9,17 @@
     <link rel="stylesheet" href="ambience.css?v=20261012-04">
     <link rel="stylesheet" href="polish.css?v=20261016-01">
     <link rel="stylesheet" href="refinement.css?v=20261016-01">
-    <link rel="stylesheet" href="entrance.css?v=20261013-01">
-    <link rel="stylesheet" href="qimen.css?v=20261016-01">
+    <link rel="stylesheet" href="entrance.css?v=20261213-01">
+    <link rel="stylesheet" href="qimen.css?v=20261213-01">
     <script src="script.js?v=20261015-01" defer></script>
     <script src="weather.js?v=20261012-03" defer></script>
     <script src="playlist.js?v=20261012-02" defer></script>
     <script src="snowman-art.js?v=20261012-04" defer></script>
     <script src="ambience.js?v=20261012-04" defer></script>
     <script src="enhance.js?v=20261013-01" defer></script>
-    <script src="entrance.js?v=20261013-01" defer></script>
-    <script src="qimen-core.js?v=20261015-01" defer></script>
-    <script src="qimen.js?v=20261015-01" defer></script>
+    <script src="entrance.js?v=20261213-01" defer></script>
+    <script src="qimen-core.js?v=20261213-01" defer></script>
+    <script src="qimen.js?v=20261213-01" defer></script>
 </head>
 <body class="inner-page" data-theme="scene-01" data-scene="scene-01" data-weather="clear">
     <a class="skip-link" href="#page-content">跳到机关正文</a>
@@ -42,7 +42,7 @@
             </nav>
             <section class="mechanism-intro"><p class="section-number">SMALL MACHINES / 07</p><h2>让时间，落成一盘。</h2><p>以此刻起局，也为自己留一枚随手可问的签。</p></section>
             <section class="qimen-section" id="qimen" aria-labelledby="qimen-title">
-                <header class="qimen-heading"><div><p class="section-number">以时起局 · 随时而变</p><h2 id="qimen-title">奇门 · 观局</h2><p>时盘随时间变化，填出生日期后，再看你的年命落宫。</p></div><span class="qimen-seal" aria-hidden="true">观<br>局</span></header>
+                <header class="qimen-heading"><div><p class="section-number">以时起局 · 随时而变</p><h2 id="qimen-title">奇门 · 观局</h2><p>选一个时刻和想问的事项，从九宫找用神，再对照自身宫、月令与门星神。填写出生日期可按年命找自身宫。</p></div><span class="qimen-seal" aria-hidden="true">观<br>局</span></header>
                 <form id="qimenForm" class="qimen-form">
                     <fieldset class="qimen-profile"><legend>一 · 留个称呼</legend>
                         <label>姓名 / 称呼<input id="qimenName" name="name" maxlength="24" autocomplete="off" placeholder="如何称呼你"></label>
@@ -63,11 +63,29 @@
                     <div class="qimen-result-heading"><div><p class="section-number" id="qimenResultTime"></p><h3 id="qimenJu" tabindex="-1"></h3><p id="qimenProfileLine"></p></div><button id="qimenSave" type="button">保存局笺 ↓</button></div>
                     <div class="qimen-pillars" id="qimenPillars" aria-label="起局四柱"></div>
                     <p class="qimen-chart-meta" id="qimenMeta"></p>
-                    <div class="qimen-reading-layout"><div><div class="qimen-board-label"><span>九宫时盘</span><span>上南 · 下北 / 点宫细看</span></div><div class="qimen-board" id="qimenBoard" role="group" aria-label="奇门九宫，点击查看各宫依据"></div><p class="qimen-board-note">天 / 地为天地盘干；「寄」是随天禽同转的中宫干。空、马分别标示时旬空亡与驿马。</p></div>
-                    <aside class="qimen-reading" aria-labelledby="qimenReadingTitle"><p class="section-number">本局读法</p><h3 id="qimenReadingTitle"></h3><p id="qimenQuestionDisplay" hidden></p><p id="qimenFocus"></p><p id="qimenComparison"></p><div class="qimen-reading-divider"></div><div id="qimenPalaceReading" aria-live="polite"></div></aside></div>
+                    <section class="qimen-reading qimen-summary" aria-labelledby="qimenReadingTitle">
+                        <h3 id="qimenReadingTitle"></h3>
+                        <p id="qimenQuestionDisplay" hidden></p>
+                        <p id="qimenFocus"></p>
+                        <div class="qimen-summary-grid" id="qimenSummary"></div>
+                        <p class="qimen-next"><strong>可以先做</strong><span id="qimenAction"></span></p>
+                    </section>
+                    <div class="qimen-reading-layout">
+                        <div>
+                            <div class="qimen-board-label"><span>九宫时盘</span><span>上南 · 下北 / 点宫细看</span></div>
+                            <div class="qimen-palace-shortcuts" id="qimenPalaceShortcuts" role="group" aria-label="定位重点宫位"></div>
+                            <div class="qimen-board" id="qimenBoard" role="group" aria-label="奇门九宫，点击查看各宫依据"></div>
+                            <p class="qimen-board-note">天 / 地为天地盘干。「寄」为随天禽同转的中宫干，「空」「马」指时旬空亡、时支驿马。</p>
+                            <a class="qimen-detail-link" href="#qimenPalaceReading">查看所选宫详解 ↓</a>
+                        </div>
+                        <aside class="qimen-reading qimen-detail" aria-label="所选宫详解">
+                            <div id="qimenPalaceReading" tabindex="-1"></div>
+                            <span class="qimen-reader-status" id="qimenPalaceStatus" role="status"></span>
+                        </aside>
+                    </div>
                     <details class="qimen-method"><summary>这张盘是怎么排出来的 <span aria-hidden="true">＋</span></summary><ol id="qimenSteps"></ol></details>
                 </div>
-                <details class="qimen-method qimen-sources"><summary>起局口径、个人资料与依据 <span aria-hidden="true">＋</span></summary><div class="qimen-method-body"><p>本页采用时家转盘、甲己符头定三元、按交节换气的拆补口径；北京时间 UTC+8，23 时子初换日，天禽与中五寄坤，八神采用白虎、玄武这一系。未作经度或真太阳时校正。</p><p>姓名用于称呼，性别作为资料保留，不参与本页起局。个人层取出生年干支为年命，按立春分年；甲年按该年旬首所遁六仪定位。相同年命可能得到相近解读。未填出生日期时，按起局日干看当下的共同时盘。</p><p>解读展示门、星、宫五行及用神关系，白话建议为本站归纳。这里的依据是传统术数规则，不代表现实预测已获科学验证；尚未加入完整旺衰、年命合断等体系。</p><p>规则参考 <a href="https://zh.wikisource.org/zh-hans/奇門遁甲統宗" target="_blank" rel="noopener noreferrer">《奇门遁甲统宗》：定三元、阴阳遁起例、值符值使、门迫</a>；历法使用 <a href="https://github.com/6tail/lunar-javascript" target="_blank" rel="noopener noreferrer">lunar-javascript</a>（<a href="assets/vendor/lunar-LICENSE.txt" target="_blank" rel="noopener noreferrer">MIT 授权</a>）。资料只在当前页面计算。</p></div></details>
+                <details class="qimen-method qimen-sources"><summary>起局口径、个人资料与依据 <span aria-hidden="true">＋</span></summary><div class="qimen-method-body"><p>本页采用时家转盘、甲己符头定三元、按交节换气的拆补口径。按北京时间 UTC+8 起局，23 时子初换日，天禽与中五寄坤，八神采用白虎、玄武一系。</p><p>年命按立春分年，甲年以年旬所遁六仪定位。未填生日时，以起局日干为自身参考。姓名用于称呼，性别用于展示，所问文字用于留笺。资料仅在本页计算。</p><p>月令以月柱地支判定，寅卯木、巳午火、申酉金、亥子水、辰未戌丑土。旺相休囚死描述五行相对月令的强弱，白话小结是按所选事项整理的传统文化解读。</p><p>参考 <a href="https://zh.wikisource.org/zh-hans/奇門遁甲統宗" target="_blank" rel="noopener noreferrer">《奇门遁甲统宗》</a>与 <a href="https://zh.wikisource.org/zh-hans/三命通會/卷二" target="_blank" rel="noopener noreferrer">《三命通会》卷二</a>。历法使用本地 <a href="https://github.com/6tail/lunar-javascript" target="_blank" rel="noopener noreferrer">lunar-javascript</a>（<a href="assets/vendor/lunar-LICENSE.txt" target="_blank" rel="noopener noreferrer">MIT 授权</a>）。</p></div></details>
             </section>
             <section class="mechanism-grid">
                 <article class="mechanism-widget"><h3>今日机关 · 问剑签</h3><p id="fortuneText" aria-live="polite">剑尚在匣中，答案藏在雾里。</p><button id="fortuneButton" type="button">叩问一次</button></article>

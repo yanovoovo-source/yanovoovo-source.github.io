@@ -32,6 +32,8 @@
     const YANG_TERMS = ['冬至','小寒','大寒','立春','雨水','惊蛰','春分','清明','谷雨','立夏','小满','芒种'];
     const GENERATES = {木:'火',火:'土',土:'金',金:'水',水:'木'};
     const CONTROLS = {木:'土',土:'水',水:'火',火:'金',金:'木'};
+    const STEM_ELEMENTS = {甲:'木',乙:'木',丙:'火',丁:'火',戊:'土',己:'土',庚:'金',辛:'金',壬:'水',癸:'水'};
+    const MONTH_ELEMENTS = {寅:'木',卯:'木',巳:'火',午:'火',申:'金',酉:'金',亥:'水',子:'水',辰:'土',未:'土',戌:'土',丑:'土'};
     const DOORS = {
         休门:{element:'水',theme:'休整、交流',advice:'留出缓冲，先沟通，再安排节奏。'},
         生门:{element:'土',theme:'积累、经营',advice:'把手边可用的资源和下一步列清楚。'},
@@ -59,6 +61,13 @@
         study:{name:'学习创作',symbol:'天辅',why:'本页以天辅星作为学习、资料与条理的参考用神。'},
         social:{name:'人际沟通',symbol:'六合',why:'本页以六合作为合作与关系联结的参考用神。'},
         travel:{name:'出行安排',symbol:'开门',why:'本页以开门参考出行安排，另列时支驿马供读盘。'}
+    };
+    const TOPIC_PROMPTS = {
+        overview:'写下今天最想厘清的一件事，区分你能先做的部分和仍需等消息的部分。',
+        work:'把下一项交付拆成一个可验证的小步骤，确认负责人、完成标准和反馈时间。',
+        study:'选一个具体问题，整理一页资料，再用一道练习或一份初稿检验理解。',
+        social:'选一件具体的事来谈，先确认对方理解了什么，再约定下一次沟通。',
+        travel:'核对行程、交通和时间余量，有变动时先确认替代路线。'
     };
     const mod = (n,m) => ((n % m) + m) % m;
     const host = palace => palace === 5 ? 2 : palace;
@@ -131,21 +140,53 @@
         if(CONTROLS[a]===b)return '前克后';
         return '后克前';
     }
+    function describeRelation(first, second, a, b) {
+        return {
+            比和:`${first}与${second}同属${a}`,
+            前生后:`${first}（${a}）生${second}（${b}）`,
+            后生前:`${second}（${b}）生${first}（${a}）`,
+            前克后:`${first}（${a}）克${second}（${b}）`,
+            后克前:`${second}（${b}）克${first}（${a}）`
+        }[relation(a,b)];
+    }
+    function monthStrength(monthBranch) {
+        const element=MONTH_ELEMENTS[monthBranch];
+        if(!element)return null;
+        const order=[element,GENERATES[element],...Object.keys(GENERATES).filter(e=>GENERATES[e]===element),
+            ...Object.keys(CONTROLS).filter(e=>CONTROLS[e]===element),CONTROLS[element]];
+        return {branch:monthBranch,element,states:Object.fromEntries(order.map((e,i)=>[e,'旺相休囚死'[i]]))};
+    }
+    function palaceDetails(chart, n) {
+        const palace=PALACES[n],door=DOORS[chart.doors[n]],star=STARS[chart.stars[n]];
+        return {
+            palace,door,star,
+            empty:chart.voids.filter(branch=>palace.branches.includes(branch)),
+            horse:palace.branches.includes(chart.horse)
+        };
+    }
     function readPalace(chart,n) {
         if(n===5)return {title:'中五 · 寄宫',theme:'中宫不单独排门、神',lines:[{label:'寄宫规则',evidence:`地盘${chart.earth[5]}随天禽寄转至${palaceName(chart.carry.palace)}。`,note:'本页天禽与天芮同转；查看对应外宫可见寄干。'}]};
-        const palace=PALACES[n],door=DOORS[chart.doors[n]],star=STARS[chart.stars[n]],r=relation(door.element,palace.element);
+        const {palace,door,star,empty,horse}=palaceDetails(chart,n);
+        const r=relation(door.element,palace.element);
         const texts={比和:['门宫比和',`${door.element}与${palace.element}同属一行。`,'用同一个节奏推进，重视稳定与落实。'],前生后:['门生宫',`${door.element}生${palace.element}。`,'把精力落实到具体事务，也留意付出与消耗。'],后生前:['宫生门',`${palace.element}生${door.element}。`,'整理已有条件，再把它们用于下一步。'],前克后:['门迫',`${door.element}克${palace.element}，门克宫。`,'先调节行动方式与环境之间的冲突，给事情留余地。'],后克前:['宫克门',`${palace.element}克${door.element}，门受到宫的制约。`,'先确认条件与限制，再决定推进幅度。']};
         const [label,explanation,note]=texts[r];
         const lines=[
             {label:'八门取象',evidence:`${chart.doors[n]} · ${door.theme}。`,note:door.advice},
             {label,evidence:`${chart.doors[n]}属${door.element}，${palaceName(n)}属${palace.element}；${explanation}`,note},
-            {label:'九星取象',evidence:`${chart.stars[n]}属${star[0]}，参考${star[1]}。`,note:star[2]},
+            {label:'星宫关系',evidence:`${describeRelation(chart.stars[n],palaceName(n),star[0],palace.element)}，星象取${star[1]}。`,note:star[2]},
             {label:'八神取象',evidence:`${chart.gods[n]} · ${GOD_MEANINGS[chart.gods[n]]}。`,note:'这是一层传统象意，需要结合门、星和所问事项阅读。'}
         ];
-        const empty=chart.voids.filter(branch=>palace.branches.includes(branch));
+        const sky=chart.sky[n],earth=chart.earth[n];
+        lines.push({
+            label:'天地盘干',
+            evidence:`${describeRelation('天盘'+sky,'地盘'+earth,STEM_ELEMENTS[sky],STEM_ELEMENTS[earth])}。`,
+            note:chart.carry.palace===n?`天禽与天芮同宫，另带中五寄干${chart.carry.stem}。`:'这里展示两干的五行关系，供对照同宫的门与星。'
+        });
+        const month=monthStrength(chart.pillars.month?.[1]);
+        if(month)lines.push({label:'月令五行',evidence:`${month.branch}月属${month.element}。宫${palace.element}${month.states[palace.element]}，门${door.element}${month.states[door.element]}，星${star[0]}${month.states[star[0]]}。`,note:'旺、相、休、囚、死是五行相对月令的传统称谓。'});
         if(empty.length)lines.push({label:'时旬空亡',evidence:`${chart.xun}旬空${chart.voids.join('、')}，本宫含${empty.join('、')}。`,note:'传统读盘借此提醒条件可能尚未落实；先核实消息与进展。'});
-        if(palace.branches.includes(chart.horse))lines.push({label:'时支驿马',evidence:`${chart.pillars.hour[1]}时取驿马${chart.horse}，在本宫。`,note:'传统取移动、变化之象；可留意安排中的变动。'});
-        return {title:`${palace.name} · ${palace.direction}`,theme:`${chart.doors[n]}：${door.theme}`,lines};
+        if(horse)lines.push({label:'时支驿马',evidence:`${chart.pillars.hour[1]}时取驿马${chart.horse}，在本宫。`,note:'传统取移动、变化之象；可留意安排中的变动。'});
+        return {title:`${palace.name} · ${palace.direction} · ${palace.element}`,theme:`${chart.doors[n]} · ${door.theme}`,lines};
     }
     function profileFor(chart, values, calendar) {
         const profile={name:String(values.name||'').trim().slice(0,24),gender:['女','男'].includes(values.gender)?values.gender:'未填写',birthDate:values.birthDate||'',birthTime:values.birthTime||'',age:null,pillar:null,palace:null};
@@ -161,15 +202,47 @@
         return profile;
     }
     function analyze(chart,topicKey='overview',profile=null) {
-        const topic=TOPICS[topicKey] || TOPICS.overview,self=profile?.palace||stemPalace(chart,chart.pillars.day);
+        if(!Object.hasOwn(TOPICS,topicKey))topicKey='overview';
+        const topic=TOPICS[topicKey],self=profile?.palace||stemPalace(chart,chart.pillars.day);
         let target;
-        if(topicKey==='overview'||!TOPICS[topicKey])target=stemPalace(chart,chart.pillars.hour);
+        if(topicKey==='overview')target=stemPalace(chart,chart.pillars.hour);
         else if(topic.symbol==='开门')target=Number(Object.keys(chart.doors).find(n=>chart.doors[n]===topic.symbol));
         else if(topic.symbol==='天辅')target=Number(Object.keys(chart.stars).find(n=>chart.stars[n]===topic.symbol));
         else target=Number(Object.keys(chart.gods).find(n=>chart.gods[n]===topic.symbol));
         const reading=readPalace(chart,target),a=PALACES[target].element,b=PALACES[self].element,r=relation(a,b);
         const comparisons={比和:'事宫与自身宫比和，白话上可先追求节奏一致。',前生后:'事宫生自身宫，白话上可先整理外部能提供的支持。',后生前:'自身宫生事宫，白话上要看清自己需要投入的精力。',前克后:'事宫克自身宫，白话上先处理外部条件带来的压力。',后克前:'自身宫克事宫，白话上先明确推进边界，避免用力过度。'};
-        return {topic,topicKey:TOPICS[topicKey]?topicKey:'overview',self,target,reading,comparison:`${palaceName(target)}属${a}，${profile?.palace?'年命':'日干'}落${palaceName(self)}属${b}。${comparisons[r]}`};
+        const {door,star,empty,horse}=palaceDetails(chart,target);
+        const month=monthStrength(chart.pillars.month?.[1]);
+        const horsePalace=RING.find(n=>PALACES[n].branches.includes(chart.horse));
+        const subject=profile?.palace?'年命':'日干';
+        const comparison=self===target
+            ? `${subject}与${topic.symbol}同落${palaceName(self)}（${b}），读盘时可把自身处境与事项放在一起看。`
+            : `${palaceName(target)}属${a}，${subject}落${palaceName(self)}属${b}。${comparisons[r]}`;
+        const patterns=[
+            chart.starEcho&&'九星伏吟',chart.doorEcho&&'八门伏吟',
+            chart.starOpposite&&'九星反吟',chart.doorOpposite&&'八门反吟'
+        ].filter(Boolean);
+        const overview=[
+            {label:'自身怎么入局',evidence:`${subject}在${palaceName(self)}，同宫见${chart.doors[self]}、${chart.stars[self]}、${chart.gods[self]}。`,note:comparison},
+            {label:'事情怎么读',evidence:`${topic.symbol}在${palaceName(target)}，同见${chart.doors[target]}（${door.theme}）、${chart.stars[target]}（${star[1]}）与${chart.gods[target]}（${GOD_MEANINGS[chart.gods[target]]}）。`,note:`${reading.lines[1].label}。 ${door.advice}${star[2]}`}
+        ];
+        if(month)overview.push({
+            label:'这一局的月令',
+            evidence:`${month.branch}月以${month.element}为旺，${subject}宫${b}${month.states[b]}，事宫${a}${month.states[a]}；事宫门${door.element}${month.states[door.element]}、星${star[0]}${month.states[star[0]]}。`,
+            note:'把五行的月令强弱与两宫生克、门宫关系一起读。'
+        });
+        const conditions=[
+            empty.length?`事宫逢${empty.join('、')}空`:`事宫地支${PALACES[target].branches}无时旬空`,
+            `驿马${chart.horse}${horse?'也在事宫':'在'+palaceName(horsePalace)}`,
+            patterns.length?`全盘见${patterns.join('、')}`:''
+        ].filter(Boolean);
+        const checks=[];
+        if(empty.length)checks.push('先核实尚未落实的消息、人员或资源。');
+        if(horse||topicKey==='travel')checks.push('给行程与安排预留调整余地。');
+        if(chart.starEcho||chart.doorEcho)checks.push('伏吟取重复之象，可以先看哪一步反复卡住。');
+        if(chart.starOpposite||chart.doorOpposite)checks.push('反吟取往复之象，可以先准备变动时的备选做法。');
+        overview.push({label:'变动与待确认',evidence:conditions.join('，')+'。',note:checks.join('')||'继续结合事宫的门星与现实条件核对。'});
+        return {topic,topicKey,self,target,horsePalace,reading,comparison,overview,action:TOPIC_PROMPTS[topicKey]};
     }
     return {buildChart,arrange,parseTime,profileFor,analyze,readPalace,stemPalace,xunOf,PALACES,ORDER,TOPICS,TERM_JU};
 });

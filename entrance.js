@@ -21,8 +21,7 @@
             <span class="jianghu-entrance-mark"><span class="jianghu-entrance-word">此间</span><span class="jianghu-entrance-rule"></span><span class="jianghu-entrance-label">一隅江湖</span></span>`;
         document.body.append(curtain);
         document.body.classList.add('is-entering-jianghu');
-        // The panels finish at 1 s; a short cleanup margin keeps the total under 1.2 s.
-        endTimer = setTimeout(clearEntrance, 1100);
+        endTimer = setTimeout(clearEntrance, 770);
     }
 
     const replayTrigger = target => target instanceof Element ? target.closest('[data-replay-entrance]') : null;
@@ -44,6 +43,20 @@
     window.addEventListener('pagehide', clearEntrance);
     document.addEventListener('visibilitychange', () => { if (document.hidden) clearEntrance(); });
     reducedMotion.addEventListener?.('change', event => { if (event.matches) clearEntrance(); });
+
+    // Let the browser warm likely destinations on hover or touch-down.
+    if (HTMLScriptElement.supports?.('speculationrules') && !navigator.connection?.saveData) {
+        const pages = ['index', 'journal', 'library', 'gallery', 'mechanism'];
+        const selector = pages.flatMap(page => [
+            `a[href="${page}.html"]`, `a[href^="${page}.html#"]`
+        ]).join(',');
+        const rules = document.createElement('script');
+        rules.type = 'speculationrules';
+        rules.textContent = JSON.stringify({
+            prefetch: [{ where: { selector_matches: selector }, eagerness: 'moderate' }]
+        });
+        document.head.append(rules);
+    }
 
     const page = location.pathname.split('/').pop().toLowerCase();
     if ((page === '' || page === 'index.html') && !document.hidden && !reducedMotion.matches) {

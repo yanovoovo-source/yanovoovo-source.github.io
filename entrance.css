@@ -16,8 +16,8 @@
     height:50.15%;
     background:repeating-linear-gradient(91deg,#e3c39e03 0 1px,transparent 1px 6px),linear-gradient(125deg,#151117,#23171c 58%,#171216);
     will-change:transform;
-    animation-duration:780ms;
-    animation-delay:220ms;
+    animation-duration:570ms;
+    animation-delay:140ms;
     animation-timing-function:cubic-bezier(.76,0,.24,1);
     animation-fill-mode:both;
 }
@@ -42,7 +42,7 @@
     gap:13px;
     transform:translate(-50%,-50%);
     color:#eedfce;
-    animation:jianghu-entrance-ink 820ms ease both;
+    animation:jianghu-entrance-ink 620ms ease both;
 }
 .jianghu-entrance-word {
     padding-left:.3em;
@@ -78,3 +78,15 @@
     .jianghu-entrance { display:none!important; }
     .jianghu-entrance * { animation:none!important; }
 }
+
+/* Keep the outgoing page visible until the incoming page has painted. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation:auto; }
+    ::view-transition-group(root) { animation-duration:180ms; }
+    ::view-transition-old(root) { animation:none; }
+    ::view-transition-new(root) {
+        animation:jianghu-page-in 180ms cubic-bezier(.2,.7,.3,1) both;
+        mix-blend-mode:normal;
+    }
+}
+@keyframes jianghu-page-in { from { opacity:0; } to { opacity:1; } }

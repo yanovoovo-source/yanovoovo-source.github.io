@@ -31,6 +31,16 @@ console.log('PASS ancient worked rule / independent yang and yin plates / middle
 const known=build('2026-05-27T10:30');
 assert.deepEqual(known.pillars,{year:'丙午',month:'癸巳',day:'辛丑',hour:'癸巳'});
 assert.equal(known.termName,'小满');assert.equal(known.ju,2);assert.equal(known.yuan,'中元');assert.equal(known.chiefStar,'天辅');assert.equal(known.chiefDoor,'杜门');
+const summerReading=api.analyze(known,'travel');
+assert.equal(summerReading.horsePalace,6);
+assert.match(summerReading.overview[2].evidence,/巳月以火为旺/);
+assert.equal(summerReading.target,summerReading.horsePalace);
+assert.match(summerReading.overview[3].evidence,/驿马亥也在事宫/);
+assert.match(summerReading.action,/替代路线/);
+assert.ok(summerReading.reading.lines.some(line=>line.label==='天地盘干'));
+assert.match(api.analyze(build('2026-06-20T10:30')).overview[2].evidence,/午月以火为旺/);
+assert.match(api.analyze(build('2026-07-20T10:30')).overview[2].evidence,/未月以土为旺/);
+assert.equal(api.analyze(known,'constructor').topicKey,'overview');
 assert.deepEqual(build('2026-10-15T14:01').sky,build('2026-10-15T14:59').sky);
 assert.notDeepEqual(build('2026-10-15T14:59').sky,build('2026-10-15T15:00').sky);
 assert.notEqual(build('2026-10-15T12:00').pillars.day,build('2026-10-16T12:00').pillars.day);
@@ -69,7 +79,12 @@ for(const month of [1,2,3,4,5,6,7,8,9,10,11,12])for(const day of [1,6,11,16,21,2
     assert.equal(c.stars[c.chiefStarPalace],c.chiefStar==='天禽'?'天芮':c.chiefStar);
     assert.equal(new Set([...Object.values(c.sky),c.carry.stem]).size,9);
     for(const palace of api.ORDER)assert.ok(api.readPalace(c,palace).lines.length);
-    for(const topic of Object.keys(api.TOPICS))assert.ok(api.analyze(c,topic).comparison);
+    for(const topic of Object.keys(api.TOPICS)){
+        const read=api.analyze(c,topic);
+        assert.equal(read.overview.length,4);
+        assert.ok(read.comparison&&read.action);
+        assert.ok(api.PALACES[read.horsePalace].branches.includes(c.horse));
+    }
 }
 for(const bad of ['2026-02-30T12:00','2026-02-29T12:00','2026-10-15T24:00','2026-10-15T14:60','1800-01-01T00:00','bad'])assert.throws(()=>build(bad));
 assert.equal(build('2024-02-29T12:00').datetime,'2024-02-29T12:00');

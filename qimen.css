@@ -45,13 +45,13 @@
 .qimen-board-label>span:last-child { color:#ad917e; font-size:10px; }
 .qimen-board { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
 .qimen-board .qimen-cell { display:flex; flex-direction:column; align-items:stretch; gap:9px; min-width:0; min-height:152px; padding:12px; text-align:left; background:#1d171fed; color:#dec5ae; border-color:#b98b6847; }
-.qimen-cell[aria-pressed=true] { border-color:#d0a273; background:#55302f66; box-shadow:inset 0 0 0 1px #c58d5b22; }
+.qimen-board .qimen-cell[aria-pressed=true] { border-color:#d0a273; background:#55302f; box-shadow:inset 0 0 0 1px #c58d5b22; }
 .qimen-cell-head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:3px; color:#c2a286; font-size:11px; }
 .qimen-cell-tags { color:#deb279; font-size:9px; }
 .qimen-cell .qimen-cell-god { color:#c4aaa0; font-size:11px; }
 .qimen-cell .qimen-cell-star { color:#d8c0af; font:14px var(--serif); }
 .qimen-cell .qimen-cell-door { display:flex; align-items:center; justify-content:space-between; color:#efd4b3; font:18px var(--serif); }
-.qimen-cell .qimen-cell-person { color:#cfa282; font:10px sans-serif; }
+.qimen-cell .qimen-cell-person { color:#edbb8e; font:10px/1.5 sans-serif; }
 .qimen-cell-stems { margin-top:auto; color:#bfa496; font-size:11px; }
 .qimen-cell-stems b { margin-inline:3px 7px; color:#efd2b3; font-size:14px; font-weight:400; }
 .qimen-cell-carry { color:#d5ae86; font-size:10px; }
@@ -59,12 +59,21 @@
 .qimen-center .qimen-cell-star { color:#a48774; font-size:13px; }
 .qimen-board-note { margin:12px 0 0; color:#ab9282; font-size:11px; line-height:1.9; }
 .qimen-reading { padding:23px; border:1px solid var(--folio-line); border-radius:3px; background:#17131acf; }
-.qimen-reading>.section-number { margin:0 0 12px; font-size:10px; }
 .qimen-reading h3 { margin:0 0 15px; font:400 21px/1.6 var(--serif); color:#e9cdb2; }
 .qimen-reading p { font-size:13px; color:#c9b2a3; line-height:1.95; }
+.qimen-summary { margin-bottom:24px; }
+.qimen-summary-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.qimen-summary-grid .qimen-evidence { margin:0; padding:12px 14px; background:#bd8c650c; border:1px solid var(--folio-line); border-radius:3px; }
+.qimen-summary p.qimen-next { margin:15px 0 0; padding:10px 13px; background:#a367512c; border-left:2px solid #b17b5d; }
+.qimen-next strong { display:block; color:#efd0a8; font-size:12px; font-weight:500; }
 #qimenFocus { color:#e4c6a6; }
 #qimenQuestionDisplay { padding:10px 13px; border-left:2px solid #a36751; background:#8c4d3d13; overflow-wrap:anywhere; }
-.qimen-reading-divider { border-top:1px solid var(--folio-line); margin:20px 0; }
+.qimen-palace-shortcuts { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:9px; }
+.qimen-palace-shortcuts button { padding:6px 10px; font-size:11px; }
+.qimen-palace-shortcuts button[aria-pressed=true] { border-color:#d0a273; background:#55302f; color:#f1d7b8; }
+.qimen-detail-link { display:none; }
+#qimenPalaceReading { scroll-margin-top:24px; }
+.qimen-reader-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .qimen-reading h4 { margin:0 0 7px; font:400 17px/1.7 var(--serif); color:#dbbd9f; }
 .qimen-evidence { margin-top:18px; }
 .qimen-evidence strong { display:block; color:#d9b38c; font-size:12px; font-weight:400; }
@@ -77,7 +86,10 @@
 .qimen-method ol { margin:0; padding:0 0 5px 22px; }
 .qimen-method li,.qimen-method-body p { padding-left:5px; margin:0 0 13px; color:#c5ab99; font-size:12px; line-height:2; }
 .qimen-method-body a { color:#dcba92; text-underline-offset:3px; }
-@media(max-width:1000px) { .qimen-form { grid-template-columns:minmax(0,1fr); } .qimen-reading-layout { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:1000px) {
+    .qimen-form,.qimen-reading-layout { grid-template-columns:minmax(0,1fr); }
+    .qimen-detail-link { display:inline-flex; align-items:center; min-height:44px; color:#e4bf9a; font-size:12px; text-underline-offset:4px; }
+}
 @media(max-width:760px) {
     .qimen-section { padding:23px 17px; scroll-margin-top:24px; }
     .qimen-result { scroll-margin-top:24px; }
@@ -106,4 +118,7 @@
     .qimen-cell-stems b { margin-inline:2px 4px; font-size:13px; }
     .qimen-cell-carry { font-size:9px; }
     .qimen-reading { padding:22px 17px; }
+}
+@media(max-width:520px) {
+    .qimen-summary-grid { grid-template-columns:minmax(0,1fr); gap:8px; }
 }
